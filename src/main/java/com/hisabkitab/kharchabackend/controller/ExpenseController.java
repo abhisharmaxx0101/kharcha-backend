@@ -1,15 +1,25 @@
 package com.hisabkitab.kharchabackend.controller;
 
+import com.hisabkitab.kharchabackend.entity.Expense;
+import com.hisabkitab.kharchabackend.repository.ExpenseRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/expenses")
 public class ExpenseController {
 
+    private final ExpenseRepository repository;
+
+    public ExpenseController(ExpenseRepository repository) {
+        this.repository = repository;
+    }
+
     @GetMapping
-    public String hello() {
-        return "Backend chal raha hai";
+    public List<Expense> getAll() {
+        return repository.findAll();
     }
 }
