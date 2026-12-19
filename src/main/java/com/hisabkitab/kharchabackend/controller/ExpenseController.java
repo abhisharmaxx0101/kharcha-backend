@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.List;
 
@@ -20,29 +24,45 @@ import java.util.List;
 public class ExpenseController {
 
     private final ExpenseRepository repository;
+    @Value("${app.key}")
+    private String appKey;
 
     public ExpenseController(ExpenseRepository repository) {
         this.repository = repository;
     }
 
     @GetMapping
-    public List<Expense> getAll() {
+    public List<Expense> getAll(@RequestHeader(value = "X-App-Key", required = false) String key) {
+        checkKey(key);
         return repository.findAll();
     }
 
     @PostMapping
-    public Expense add(@RequestBody Expense expense) {
+    public Expense add(@RequestHeader(value = "X-App-Key", required = false) String key,
+                       @RequestBody Expense expense) {
+        checkKey(key);
         return repository.save(expense);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@RequestHeader(value = "X-App-Key", required = false) String key,
+                       @PathVariable Long id) {
+        checkKey(key);
         repository.deleteById(id);
     }
 
     @PutMapping("/{id}")
-    public Expense update(@PathVariable Long id, @RequestBody Expense expense) {
+    public Expense update(@RequestHeader(value = "X-App-Key", required = false) String key,
+                          @PathVariable Long id,
+                          @RequestBody Expense expense) {
+        checkKey(key);
         expense.setId(id);
         return repository.save(expense);
+    }
+
+    private void checkKey(String key) {
+        if (appKey == null || appKey.isEmpty() || !appKey.equals(key)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Wrong PIN");
+        }
     }
 }
