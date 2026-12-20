@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.RequestHeader;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import java.util.List;
 
@@ -41,6 +43,7 @@ public class ExpenseController {
     public Expense add(@RequestHeader(value = "X-App-Key", required = false) String key,
                        @RequestBody Expense expense) {
         checkKey(key);
+        expense.setCreatedAt(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
         return repository.save(expense);
     }
 
@@ -57,6 +60,7 @@ public class ExpenseController {
                           @RequestBody Expense expense) {
         checkKey(key);
         expense.setId(id);
+        repository.findById(id).ifPresent(old -> expense.setCreatedAt(old.getCreatedAt()));
         return repository.save(expense);
     }
 
